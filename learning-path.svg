@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="228" viewBox="0 0 1040 228" role="img" aria-labelledby="title"><title id="title">Roadmap for Students — choose a goal, map the topics, track progress</title>
+<rect width="1040" height="228" rx="14" fill="#262346"/><path fill="none" stroke="#716a98" stroke-width="2" d="M60 164H380L430 147H688L740 129H962"/>
+<g fill="#e7ceff" stroke="#262346" stroke-width="6"><circle cx="62" cy="164" r="10"/><circle cx="430" cy="147" r="10"/><circle cx="740" cy="129" r="10"/></g>
+<text x="42" y="82" fill="#faf2e4" font-family="Georgia,serif" font-size="61">Roadmap for Students</text>
+<g fill="#ece7ff" font-family="Arial,sans-serif" font-size="22"><text x="47" y="203">Choose a goal</text><text x="414" y="186">Map the topics</text><text x="725" y="169">Track progress</text></g></svg>
