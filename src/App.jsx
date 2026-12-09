@@ -10,6 +10,7 @@ import LoginSignupPage from './pages/LoginSignupPage';
 import PomodoroTimer from './components/PomodoroTimer';
 import ExplorePage from './pages/ExplorePage';
 
+import SharedPlan from './pages/SharedPlan';
 function App() {
   const location = useLocation();
 
@@ -19,7 +20,7 @@ function App() {
       <main className="flex-grow pt-16">
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/demo" element={<SharedPlan />} /><Route path="/shared" element={<SharedPlan />} /><Route path="*" element={<div className="p-8">Page not found. <a href="/">Return home</a></div>} /><Route path="/" element={<LandingPage />} />
             <Route path="/auth" element={<LoginSignupPage />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/generate" element={<InputPage />} />
