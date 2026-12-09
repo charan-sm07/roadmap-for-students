@@ -22,12 +22,7 @@ export default function FlashcardsStudy({ isOpen, onClose, topicName, notes }) {
   }, [isOpen, topicName]);
 
   const loadInitialCards = async () => {
-    // Check if we already generated flashcards for this topic
-    const existing = flashcards?.find(f => f.topicName === topicName);
-    if (existing && existing.cards.length > 0) {
-      setCards(existing.cards);
-    } else if (notes && notes.length > 10) {
-      // Must generate new ones
+    if (notes && notes.trim().length) {
       generateNewCards();
     } else {
       setError("Not enough notes to generate flashcards. Please add more notes first.");
@@ -41,7 +36,7 @@ export default function FlashcardsStudy({ isOpen, onClose, topicName, notes }) {
       const generated = await generateFlashcards(topicName, notes);
       if (generated && generated.length > 0) {
         setCards(generated);
-        saveFlashcards(topicName, generated);
+
       } else {
         throw new Error("No flashcards were generated.");
       }

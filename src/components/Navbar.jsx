@@ -43,11 +43,11 @@ export default function Navbar() {
           </span>
         </Link>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2"><Link to="/dashboard" className="md:hidden font-semibold text-sm">My plans</Link><Link to="/explore" className="md:hidden text-sm">Explore</Link>
             <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
               <Link to="/explore" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Explore</Link>
               <Link to="/generate" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Generate Path</Link>
-              {currentUser && (
+              {(
                   <Link to="/dashboard" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">Dashboard</Link>
               )}
             
@@ -126,7 +126,7 @@ export default function Navbar() {
                        {currentUser.name?.charAt(0).toUpperCase()}
                     </div>
                  </button>
-                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 py-1 rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 opacity-0 invisible group-hover/auth:opacity-100 group-hover/auth:visible transition-all">
+                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 py-1 rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 opacity-0 invisible group-hover/auth:opacity-100 group-focus-within/auth:visible group-focus-within/auth:opacity-100 group-hover/auth:visible transition-all">
                     <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{currentUser.name}</p>
                        <p className="text-xs text-slate-500 truncate">{currentUser.email}</p>
@@ -135,13 +135,13 @@ export default function Navbar() {
                        Profile Settings
                     </button>
                     <button onClick={() => { logout(); navigate('/'); }} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-slate-50 dark:hover:bg-slate-800">
-                       Sign Out
+                       Clear profile name
                     </button>
                  </div>
               </div>
             ) : (
-              <Link to="/auth" className="btn-primary text-sm px-4 py-2 hidden sm:flex">
-                Sign In
+              <Link to="/auth" className="btn-primary text-sm px-4 py-2 flex">
+                Study profile
               </Link>
             )}
           </div>

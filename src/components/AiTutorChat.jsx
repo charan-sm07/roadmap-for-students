@@ -5,7 +5,7 @@ import { askAiTutor } from '../lib/roadmapGenerator';
 
 export default function AiTutorChat({ isOpen, onClose, topicName }) {
   const [messages, setMessages] = useState([
-    { role: 'system', content: `Hello! I'm your PathAI Tutor. I see you're working on "${topicName || 'your topic'}". What are you stuck on?` }
+    { role: 'system', content: `Hello! I'm your Study coach. I see you're working on "${topicName || 'your topic'}". What are you stuck on?` }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -15,7 +15,7 @@ export default function AiTutorChat({ isOpen, onClose, topicName }) {
     // Reset chat when topic changes
     if (topicName && isOpen) {
       setMessages([
-        { role: 'system', content: `Hello! I'm your PathAI Tutor. I see you're working on **${topicName}**. What are you stuck on?` }
+        { role: 'system', content: `Hello! I'm your Study coach. I see you're working on ${topicName}. What are you stuck on?` }
       ]);
     }
   }, [topicName, isOpen]);
@@ -65,7 +65,7 @@ export default function AiTutorChat({ isOpen, onClose, topicName }) {
                   <Bot size={20} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white leading-tight">PathAI Tutor</h3>
+                  <h3 className="font-bold text-slate-900 dark:text-white leading-tight">Study coach</h3>
                   <p className="text-xs font-semibold text-slate-500 line-clamp-1">{topicName}</p>
                 </div>
               </div>
