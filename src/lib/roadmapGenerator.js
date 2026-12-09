@@ -1,90 +1,26 @@
-// ❌ Removed Anthropic import (VERY IMPORTANT)
-
-export const generateRoadmap = (goal, skillLevel, timeCommitment, learningStyle) => {
-  const isVideo = learningStyle === 'video';
-  
-  const searchUrl = (query, src) => {
-    if (src === 'YouTube') return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-    if (src === 'Coursera') return `https://www.coursera.org/search?query=${encodeURIComponent(query)}`;
-    if (src === 'Udemy') return `https://www.udemy.com/courses/search/?src=ukw&q=${encodeURIComponent(query)}`;
-    return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-  };
-
-  const recommendations = {
-    fundamentals: [
-      { name: `Introduction to ${goal}`, type: 'Course', source: isVideo ? 'YouTube' : 'FreeCodeCamp', link: searchUrl(`Introduction to ${goal} full course`, isVideo ? 'YouTube' : 'FreeCodeCamp') },
-      { name: 'Core Concepts & Principles', type: 'Tutorial', source: isVideo ? 'Coursera' : 'MDN Docs', link: searchUrl(`${goal} core concepts`, isVideo ? 'Coursera' : 'Google') },
-      { name: 'Basic Project Setup', type: 'Project', source: 'GitHub', link: searchUrl(`${goal} basic project setup github`, 'Google') }
-    ],
-    intermediate: [
-      { name: 'Advanced Patterns applied to ' + goal, type: 'Course', source: 'Udemy', link: searchUrl(`Advanced Patterns ${goal}`, 'Udemy') },
-      { name: 'Best Practices & Architecture', type: 'Article', source: 'Medium / Dev.to', link: searchUrl(`${goal} best practices architecture`, 'Google') },
-      { name: 'Mid-level Application', type: 'Project', source: 'Frontend Mentor', link: 'https://www.frontendmentor.io/challenges' }
-    ],
-    advanced: [
-      { name: 'System Design & Scalability', type: 'Course', source: isVideo ? 'YouTube' : "O'Reilly", link: searchUrl('System Design Scalability', isVideo ? 'YouTube' : 'Google') },
-      { name: 'Performance Optimization', type: 'Documentation', source: 'Official Docs', link: searchUrl(`${goal} performance optimization advanced`, 'Google') },
-      { name: 'Capstone MVP', type: 'Project', source: 'Portfolio', link: searchUrl(`${goal} capstone project ideas`, 'Google') }
-    ]
-  };
-
-  const calculateHours = (baseHours) => {
-    return Math.max(1, Math.round(baseHours / (timeCommitment / 10)));
-  };
-
-  const phases = [];
-
-  if (skillLevel === 'beginner') {
-    phases.push({
-      id: 'phase-1',
-      title: 'Phase 1: Fundamentals',
-      description: `Laying the groundwork for ${goal}.`,
-      estimatedTime: `${calculateHours(20)} weeks`,
-      topics: recommendations.fundamentals
-    });
-  }
-
-  if (skillLevel === 'beginner' || skillLevel === 'intermediate') {
-    phases.push({
-      id: skillLevel === 'beginner' ? 'phase-2' : 'phase-1',
-      title: skillLevel === 'beginner' ? 'Phase 2: Intermediate' : 'Phase 1: Core Skills',
-      description: `Building functional knowledge in ${goal}.`,
-      estimatedTime: `${calculateHours(30)} weeks`,
-      topics: recommendations.intermediate
-    });
-  }
-
-  phases.push({
-    id: phases.length === 0 ? 'phase-1' : `phase-${phases.length + 1}`,
-    title: `${phases.length === 0 ? 'Phase 1' : `Phase ${phases.length + 1}`}: Advanced Mastery`,
-    description: `Becoming an expert in ${goal}.`,
-    estimatedTime: `${calculateHours(40)} weeks`,
-    topics: recommendations.advanced
-  });
-
-  return phases;
-};
-
-// ✅ AI Tutor (SIMULATED — SAFE FOR FRONTEND)
-export const askAiTutor = async (topicName, question) => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      resolve(`AI Tutor (Simulated) 🤖
-
-Topic: ${topicName}
-
-Question: ${question}
-
-👉 Explanation:
-Focus on understanding the core concepts step by step.
-
-👉 Tip:
-- Break the problem into smaller parts  
-- Try building a mini project  
-- Refer official docs  
-
-👉 Example:
-Practice daily and apply concepts — that’s how mastery happens 🚀`);
-    }, 1000);
-  });
-};
+const tracks = [
+  [/react|front.?end|web|full.?stack/i, 'Web development', ['Semantic HTML','Responsive layouts','JavaScript events','Components and state','Fetching JSON','Accessible forms','Integration tests','Performance profiling','Deploy a portfolio app']],
+  [/python/i,'Python',['Values and types','Loops and conditions','Functions','File parsing','Exceptions','Automated tests','Generators','Profiling','Package a command-line tool']],
+  [/data|analytic|sql/i,'Data analysis',['Tabular data','Summary statistics','Data cleaning','SQL joins','Grouping and aggregation','Chart selection','Sampling bias','Reproducible analysis','Publish a data report']],
+  [/design|ux|ui\b/i,'Product design',['User interviews','Task flows','Wireframes','Visual hierarchy','Interactive prototypes','Usability testing','Accessible interfaces','Design systems','Present a case study']],
+  [/api|backend/i,'API development',['HTTP requests','JSON payloads','Route design','Input validation','Pagination','Integration tests','Rate limits','API versioning','Publish an API reference']]
+];
+export function generateRoadmap(goal,skillLevel,timeCommitment,learningStyle){
+ const track=tracks.find(([match])=>match.test(goal));
+ const titles=track?.[2]||['Key vocabulary','First worked example','Foundational exercises','Compare two approaches','Build a small project','Review and revise','Independent investigation','Evaluate results','Present a final project'].map(t=>t+' · '+goal);
+ const first={beginner:0,intermediate:1,advanced:2}[skillLevel]??0;
+ return ['Foundations','Guided practice','Independent project'].map((title,i)=>({
+  id:'phase-'+(i+1),title,description:['Identify the building blocks and try a first exercise.','Apply the ideas and check your work against a concrete example.','Build something independently and document what you learned.'][i],
+  estimatedTime:Math.ceil([12,20,30][i]/Math.max(1,Number(timeCommitment)||1))+' weeks',
+  topics:titles.slice(i*3,i*3+3).map((name,j)=>{
+   const style=learningStyle==='mixed'?['text','video','projects'][j]:learningStyle;
+   const query=encodeURIComponent((track?.[1]||goal)+' '+name+(style==='projects'?' practice exercise':' tutorial'));
+   return {name,type:style==='projects'?'Project':style==='video'?'Video':'Reading',source:style==='video'?'YouTube':'Resource search',link:style==='video'?'https://www.youtube.com/results?search_query='+query:'https://www.google.com/search?q='+query}
+  })
+ })).slice(first);
+}
+export async function askAiTutor(topic,question){
+ if(/quiz|test|review|remember/i.test(question))return 'Recall challenge for '+topic+': close your notes, explain the idea in two sentences, then give a case where it applies. Compare your answer with your resource and correct one detail.';
+ if(/example|project|practice|build/i.test(question))return 'Practice '+topic+' with a small worked example. Write down your starting input and expected result, complete the exercise, then change one input and predict the difference. Save both outcomes in your topic notes.';
+ return 'For '+topic+', open the linked resource and find its first worked example. Record the definition, trace what happens at each step, and explain the result in your own words. Ask for a practice task or a recall challenge to continue.';
+}
