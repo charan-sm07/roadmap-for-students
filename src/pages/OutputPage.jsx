@@ -91,24 +91,24 @@ export default function OutputPage() {
   };
 
   const handleDownloadPdf = () => {
-    const element = pdfRef.current;
-    
-    // Quick expand all phases before print to show everything
-    const allExpanded = {};
-    activeRoadmap.phases.forEach(p => allExpanded[p.id] = true);
-    setExpandedPhases(allExpanded);
-    
-    setTimeout(() => {
-      const opt = {
-        margin: 10,
-        filename: `${activeRoadmap.goal.replace(/\s+/g, '-')}-Roadmap.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-      
-      html2pdf().set(opt).from(element).save();
-    }, 500); // 500ms allows react to render expanded phases
+    const sheet = document.createElement('article');
+    sheet.style.cssText = 'padding:16px;color:#172a38;background:white;font:14px/1.5 sans-serif';
+    function append(tag, text) {
+      const item = document.createElement(tag);
+      item.textContent = text;
+      sheet.append(item);
+    }
+    append('h1', activeRoadmap.goal);
+    append('p', activeRoadmap.timeCommitment + ' hours per week · ' + progressPercentage + '% complete');
+    for (const phase of activeRoadmap.phases) {
+      append('h2', phase.title);
+      append('p', phase.description + ' · ' + phase.estimatedTime);
+      for (const topic of phase.topics) {
+        append('p', (topic.completed ? '[✓] ' : '[ ] ') + topic.name + ' · ' + topic.source);
+        if (topic.note) append('p', topic.note);
+      }
+    }
+    html2pdf().set({margin:10, filename:activeRoadmap.goal+'-Roadmap.pdf', html2canvas:{scale:2}}).from(sheet).save();
   };
 
   const handleExportMarkdown = () => {
