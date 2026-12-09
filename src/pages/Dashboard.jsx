@@ -6,7 +6,7 @@ import ActivityGraph from '../components/ActivityGraph';
 import Leaderboard from '../components/Leaderboard';
 
 export default function Dashboard() {
-  const { roadmaps, currentUser, currentStreak, setActiveRoadmap, totalFocusMinutes } = useRoadmapStore();
+  const { roadmaps, currentUser, currentStreak, setActiveRoadmap, totalFocusMinutes, userPoints } = useRoadmapStore();
 
   // Calculate points and hours from completed tasks
   let totalPoints = 0;
@@ -44,8 +44,8 @@ export default function Dashboard() {
   const user = {
     name: currentUser?.name || 'Guest',
     streak: currentStreak || 0,
-    points: totalPoints,
-    hoursLearned: totalFocusMinutes > 0 ? Math.round(actualHours * 10) / 10 : Math.round(totalHoursLearned)
+    points: totalPoints + (userPoints || 0),
+    hoursLearned: Math.round(actualHours * 10) / 10
   };
 
   return (
@@ -64,7 +64,7 @@ export default function Dashboard() {
         <StatCard icon={<Flame className="text-orange-500" size={24} />} title="Day Streak" value={user.streak} bg="bg-orange-50 dark:bg-orange-500/10" text="text-orange-700 dark:text-orange-400 mt-2" />
         <StatCard icon={<Book className="text-primary-500" size={24} />} title="Paths Active" value={savedRoadmaps.length} bg="bg-primary-50 dark:bg-primary-500/10" text="text-primary-700 dark:text-primary-400 mt-2" />
         <StatCard icon={<Trophy className="text-yellow-500" size={24} />} title="Points Earned" value={user.points} bg="bg-yellow-50 dark:bg-yellow-500/10" text="text-yellow-700 dark:text-yellow-400 mt-2" />
-        <StatCard icon={<Clock className="text-blue-500" size={24} />} title="Hours Learned" value={user.hoursLearned} bg="bg-blue-50 dark:bg-blue-500/10" text="text-blue-700 dark:text-blue-400 mt-2" />
+        <StatCard icon={<Clock className="text-blue-500" size={24} />} title="Focus Hours" value={user.hoursLearned} bg="bg-blue-50 dark:bg-blue-500/10" text="text-blue-700 dark:text-blue-400 mt-2" />
       </div>
 
       <div className="mb-14">
@@ -80,7 +80,7 @@ export default function Dashboard() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 grid md:grid-cols-2 gap-8">
-        {savedRoadmaps.map((map, idx) => (
+        {!savedRoadmaps.length && <p>Your saved plans will appear here. <Link to="/demo" className="text-primary-600">Try a demo plan →</Link></p>}{savedRoadmaps.map((map, idx) => (
           <Link 
             to="/roadmap"
             onClick={() => setActiveRoadmap(map.id)}
@@ -126,7 +126,7 @@ export default function Dashboard() {
         ))}
         </div>
         <div className="lg:col-span-1">
-          <Leaderboard />
+          <aside className="glass-card p-6 rounded-2xl"><h3 className="text-xl font-bold">Study review</h3><p className="my-2">{userPoints || 0} quiz points · {totalPoints} topic points</p><Link to="/explore" className="text-primary-600">Explore another syllabus →</Link></aside>
         </div>
       </div>
     </div>

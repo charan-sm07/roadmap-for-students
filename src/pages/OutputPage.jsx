@@ -10,6 +10,7 @@ import TopicNotesModal from '../components/TopicNotesModal';
 import CertificateModal from '../components/CertificateModal';
 import QuizModal from '../components/QuizModal';
 
+import {sharePlan} from './SharedPlan';
 export default function OutputPage() {
   const navigate = useNavigate();
   const { roadmaps, activeRoadmapId, toggleTopicCompletion, updateTopicNote } = useRoadmapStore();
@@ -70,7 +71,7 @@ export default function OutputPage() {
         setExpandedPhases({ [activeRoadmap.phases[0].id]: true });
       }
     }
-  }, [activeRoadmap]);
+  }, [activeRoadmap?.id]);
 
   if (!activeRoadmap) return null;
 
@@ -83,11 +84,10 @@ export default function OutputPage() {
   const completedTopics = activeRoadmap.phases.reduce((acc, phase) => acc + (phase.topics?.filter(t => t.completed)?.length || 0), 0);
   const progressPercentage = totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
 
-  const handleShare = () => {
-    // In a real app, this might generate a backend ID. Here we mock it by copying the URL or a text summary.
-    navigator.clipboard.writeText(`Check out my learning roadmap for ${activeRoadmap.goal}! I'm ${progressPercentage}% done. ${window.location.origin}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleShare = async () => {
+    const url=sharePlan(activeRoadmap);
+    try {await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}
+    catch {window.prompt('Copy this syllabus link',url)}
   };
 
   const handleDownloadPdf = () => {
@@ -182,7 +182,7 @@ export default function OutputPage() {
                <ListTree size={16} className="mr-2 hidden sm:block" /> Graph
              </button>
           </div>
-          <button onClick={handleShare} className="btn-secondary whitespace-nowrap !py-3 hidden sm:flex">
+          <button onClick={handleShare} className="btn-secondary whitespace-nowrap !py-3 flex">
             <Share2 size={18} className="mr-2" /> {copied ? "Copied!" : "Share"}
           </button>
           <button onClick={handleExportMarkdown} className="btn-secondary whitespace-nowrap !py-3">
@@ -294,11 +294,11 @@ export default function OutputPage() {
                           }`}
                         >
                           {/* Checkbox */}
-                          <div className={`mt-0.5 transition-colors shrink-0 ${topic.completed ? 'text-primary-500' : 'text-slate-300 dark:text-slate-600 group-hover:text-primary-300'}`}>
+                          <button aria-label={'Mark '+topic.name+(topic.completed?' incomplete':' complete')} aria-pressed={!!topic.completed} className={`mt-0.5 transition-colors shrink-0 ${topic.completed ? 'text-primary-500' : 'text-slate-300 dark:text-slate-600 group-hover:text-primary-300'}`}>
                             {topic.completed ? <CheckCircle2 size={24} /> : <Circle size={24} />}
-                          </div>
+                          </button>
                           
-                          <div className={`flex-1 transition-opacity ${topic.completed ? 'opacity-70' : 'opacity-100'}`}>
+                          <div className={`min-w-0 flex-1 transition-opacity ${topic.completed ? 'opacity-70' : 'opacity-100'}`}>
                             <h4 className={`font-bold text-base mb-1 ${topic.completed ? 'text-slate-500 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-100'}`}>
                               {topic.name}
                             </h4>
@@ -325,7 +325,7 @@ export default function OutputPage() {
                                 </span>
                               )}
 
-                              <div className="ml-auto flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button 
                                   onClick={(e) => openNoteModal(e, phase.id, i, topic.name, topic.note)}
                                   className="text-xs flex items-center gap-1.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 rounded-full font-bold transition-colors"
@@ -342,7 +342,7 @@ export default function OutputPage() {
                                   onClick={(e) => openChatForTopic(e, topic.name)}
                                   className="text-xs flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 px-3 py-1.5 rounded-full font-bold transition-colors"
                                 >
-                                  <Bot size={14} /> Stuck? Ask AI
+                                  <Bot size={14} /> Study coach
                                 </button>
                               </div>
                             </div>

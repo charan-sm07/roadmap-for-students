@@ -68,7 +68,7 @@ export default function InputPage() {
     
     try {
       // Use local mock generator since no API key is provided
-      await new Promise(resolve => setTimeout(resolve, 3000)); // Simulate API processing delay
+      
       const phases = generateRoadmap(formData.goal, formData.skillLevel, formData.timeCommitment, formData.learningStyle);
       
       const newRoadmap = {
@@ -185,7 +185,7 @@ export default function InputPage() {
                   <input
                     type="text"
                     className="input-field py-4 text-lg border-2"
-                    placeholder="e.g., Master React.js, Complete AWS Cert..."
+                    maxLength={150} placeholder="e.g., Master React.js, Complete AWS Cert..."
                     value={formData.goal}
                     onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                     autoFocus

@@ -75,26 +75,20 @@ const templates = [
 
 export default function ExplorePage() {
   const [search, setSearch] = useState('');
-  const { addRoadmap, currentUser } = useRoadmapStore();
+  const { addRoadmap } = useRoadmapStore();
   const navigate = useNavigate();
 
   const filteredTemplates = templates.filter(t => 
     t.goal.toLowerCase().includes(search.toLowerCase()) || 
-    t.category.toLowerCase().includes(search.toLowerCase())
+    t.category.toLowerCase().includes(search.toLowerCase()) || t.phases.some(p=>p.topics.some(topic=>topic.name.toLowerCase().includes(search.toLowerCase())))
   );
 
   const handleUseTemplate = (template) => {
-    if (!currentUser) {
-      navigate('/auth');
-      return;
-    }
-    
-    // Create a deep copy and add it to user's roadmaps
     const roadmapData = {
       goal: template.goal,
       skillLevel: template.skillLevel,
       timeCommitment: template.timeCommitment,
-      phases: JSON.parse(JSON.stringify(template.phases))
+      phases: template.phases.map(p=>({...p,topics:p.topics.map(t=>({...t,link:t.link||'https://www.google.com/search?q='+encodeURIComponent(t.name+' '+t.source+' tutorial')}))}))
     };
     
     addRoadmap(roadmapData);
@@ -108,7 +102,7 @@ export default function ExplorePage() {
           Explore Learning Paths
         </h1>
         <p className="text-lg text-slate-600 dark:text-slate-400">
-          Discover pre-made, highly-rated roadmaps created by experts and the community. Jumpstart your learning journey instantly.
+          Browse starter syllabuses and save one to your workspace.
         </p>
       </div>
 
@@ -126,7 +120,7 @@ export default function ExplorePage() {
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
-        {filteredTemplates.map((template, idx) => (
+        {!filteredTemplates.length && <p role="status">No matching paths. Try a different topic or role.</p>}{filteredTemplates.map((template, idx) => (
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -150,11 +144,7 @@ export default function ExplorePage() {
             
             <div className="p-6 md:p-8 flex-grow bg-white dark:bg-slate-900">
               <div className="flex items-center justify-between mb-6 text-sm font-medium text-slate-600 dark:text-slate-400">
-                <div className="flex items-center gap-4">
-                  <span className="flex items-center gap-1.5"><Users size={16} /> {template.users.toLocaleString()}</span>
-                  <span className="flex items-center gap-1.5 text-amber-500"><Star size={16} className="fill-current" /> {template.rating}</span>
-                </div>
-                <span className="text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">By {template.author}</span>
+                <span>{template.phases.length} phases · {template.timeCommitment} hours per week</span>
               </div>
               
               <div className="space-y-4 mb-8">
